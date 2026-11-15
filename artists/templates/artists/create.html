@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Добавить артиста — Music Service{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-body">
+        <h2 class="card-title">Добавить артиста</h2>
+        
+        <!-- Обязательно enctype для загрузки файлов! -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px;">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div style="color: #ff4d4d; font-size: 14px; margin-top: 5px;">
+                            {{ field.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn--primary">Сохранить</button>
+            <a href="{% url 'artists:list' %}" class="btn btn--ghost">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+python manage.py makemigrations
+python manage.py migrate
+
+
+python manage.py makemigrations user_requests --empty --name auto_complete_requests
+from django.db import migrations
+
+def complete_in_progress_requests(apps, schema_editor):
+    Request = apps.get_model('user_requests', 'Request')
+    
+    updated_count = Request.objects.filter(status='in_progress').update(status='done')
+    
+    print(f"\nУспешно обновлено заявок (in_progress -> done): {updated_count}")
+
+def reverse_complete_requests(apps, schema_editor):
+    Request = apps.get_model('user_requests', 'Request')
+    Request.objects.filter(status='done').update(status='in_progress')
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('user_requests', '0002_alter_request_options_alter_user_options'), 
+    ]
+
+    operations = [
+        migrations.RunPython(complete_in_progress_requests, reverse_complete_requests),
+    ]

@@ -5,6 +5,11 @@
 <div class="page-header">
     <h1 class="page-header__title">Заявки на поиск коллектива</h1>
     <p class="page-header__meta">Всего: {{ requests|length }}</p>
+    
+    <!-- Кнопка добавления заявки -->
+    <div style="margin-top: 12px;">
+        <a href="{% url 'user_requests:create' %}" class="btn btn--primary">Оставить заявку</a>
+    </div>
 </div>
 
 {% if requests %}

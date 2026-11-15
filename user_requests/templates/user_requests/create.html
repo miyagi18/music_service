@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Создать заявку — Music Service{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-body">
+        <h2 class="card-title">Оставить заявку на поиск</h2>
+
+        <form method="post">
+            {% csrf_token %} <!-- Защита от CSRF-атак -->
+
+            {% for field in form %}
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: #ff4d4d; font-size: 14px; margin-top: 5px;">
+                    {{ field.errors.0 }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn--primary">Отправить заявку</button>
+            <a href="{% url 'user_requests:list' %}" class="btn btn--ghost">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

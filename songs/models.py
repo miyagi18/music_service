@@ -4,7 +4,6 @@ from artists.models import Artist
 
 
 class Song(models.Model):
-    # ... ваши поля ...
     title = models.CharField("Название песни", max_length=255)
     artist = models.ForeignKey(
         Artist, on_delete=models.CASCADE, related_name="songs")
@@ -13,6 +12,7 @@ class Song(models.Model):
     duration_sec = models.IntegerField(
         "Длительность (сек)", null=True, blank=True)
     has_lyrics = models.BooleanField("Есть текст", default=False)
+    views_count = models.IntegerField("Количество прослушиваний", default=0)
 
     # Вычисляемое поле: true, если песня длится 240 секунд и больше
     is_long = models.GeneratedField(

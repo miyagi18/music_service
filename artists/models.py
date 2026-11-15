@@ -14,6 +14,8 @@ class Artist(models.Model):
     # Добавляем slug
     slug = models.SlugField(max_length=255, unique=True,
                             blank=True, editable=False)
+    photo = models.ImageField(
+        "Фото артиста", upload_to="artists/", null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if not self.slug:
