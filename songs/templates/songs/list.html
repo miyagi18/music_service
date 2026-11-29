@@ -10,35 +10,47 @@
     </div>
 </div>
 
-<!-- Форма поиска и сортировки -->
-<form method="get" style="margin-bottom: 20px; display: flex; gap: 10px;">
-    <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию..." class="form-control">
-    <select name="sort" class="form-control">
-        <option value="title" {% if sort == 'title' %}selected{% endif %}>По названию</option>
-        <option value="year" {% if sort == 'year' %}selected{% endif %}>По году (новые)</option>
-        <option value="artist" {% if sort == 'artist' %}selected{% endif %}>По артисту</option>
-    </select>
-    <button type="submit" class="btn btn--primary">Найти</button>
+<form method="get" style="margin-bottom: 24px; display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+
+    <div>
+        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.query.label }}</label>
+        {{ form.query }}
+    </div>
+
+    <div>
+        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.genre.label }}</label>
+        {{ form.genre }}
+    </div>
+
+    <div>
+        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.release_year.label
+            }}</label>
+        {{ form.release_year }}
+    </div>
+
+    <div>
+        <button type="submit" class="btn btn--primary" style="height: 38px;">Найти</button>
+    </div>
 </form>
 
 {% if songs %}
-    <div class="track-list">
-        {% for song in songs %}
-            {% include "songs/includes/song_card.html" %}
-        {% endfor %}
-    </div>
-    
-    <!-- Пагинация -->
-    <div style="margin-top: 20px; display: flex; gap: 10px; align-items: center;">
-        {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Назад</a>
-        {% endif %}
-        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Вперед</a>
-        {% endif %}
-    </div>
+<div class="track-list">
+    {% for song in songs %}
+    {% include "songs/includes/song_card.html" %}
+    {% endfor %}
+</div>
+
+<!-- Пагинация -->
+<div style="margin-top: 20px; display: flex; gap: 10px; align-items: center;">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Назад</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Вперед</a>
+    {% endif %}
+</div>
 {% else %}
-    <p class="empty">Песен пока нет.</p>
+<p class="empty">Песен пока нет.</p>
 {% endif %}
 {% endblock %}

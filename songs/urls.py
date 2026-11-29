@@ -1,10 +1,9 @@
 from django.urls import path
-from . import views
+from .views import SongListView, SongDetailView, StatisticsView
 
 app_name = "songs"
-
 urlpatterns = [
-    path("", views.songs, name="list"),
-    path("statistics/", views.statistics, name="statistics"),
-    path("<int:song_id>/", views.song_detail, name="detail"),
+    path("", SongListView.as_view(), name="list"),
+    path("statistics/", StatisticsView.as_view(), name="statistics"),
+    path("<int:pk>/", SongDetailView.as_view(), name="detail"),
 ]

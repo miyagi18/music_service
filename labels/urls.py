@@ -1,9 +1,8 @@
 from django.urls import path
-from . import views
+from .views import LabelListView, LabelDetailView
 
 app_name = "labels"
-
 urlpatterns = [
-    path("", views.labels, name="list"),
-    path("<int:label_id>/", views.label_detail, name="detail"),
+    path("", LabelListView.as_view(), name="list"),
+    path("<int:pk>/", LabelDetailView.as_view(), name="detail"),
 ]

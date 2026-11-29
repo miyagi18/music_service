@@ -1,33 +1,39 @@
-from django.shortcuts import render, get_object_or_404
+from django.views.generic import ListView, DetailView, CreateView
+from django.urls import reverse_lazy
 from django.utils import timezone
-from user_requests.models import Request
+from homepage.mixins import DataMixin
+from .models import Request, User
 from .forms import RequestForm
-from django.shortcuts import redirect, render
 
 
-def requests_list(request):
-    # select_related для связей user и found_artist
-    requests_qs = Request.objects.select_related(
-        'user', 'found_artist').all().order_by('-created_at')
-    return render(request, "user_requests/list.html", {"requests": requests_qs})
+class RequestListView(DataMixin, ListView):
+    queryset = Request.objects.select_related(
+        'user', 'found_artist').order_by('-created_at')
+    template_name = 'user_requests/list.html'
+    context_object_name = 'requests'
+    title = 'Заявки на поиск коллектива'
 
 
-def request_detail(request, request_id: int):
-    req = get_object_or_404(Request.objects.select_related(
-        'user', 'found_artist'), pk=request_id)
-    return render(request, "user_requests/detail.html", {"req": req})
+class RequestDetailView(DataMixin, DetailView):
+    queryset = Request.objects.select_related('user', 'found_artist')
+    template_name = 'user_requests/detail.html'
+    context_object_name = 'req'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = f"Заявка #{self.object.id}"
+        return context
 
 
-def create_request(request):
-    if request.method == 'POST':
-        form = RequestForm(request.POST)
-        if form.is_valid():
-            req = form.save(commit=False)
-            req.status = 'new'
-            req.created_at = timezone.now().date()  # <-- Устанавливаем текущую дату!
-            req.save()
-            return redirect('user_requests:list')
-    else:
-        form = RequestForm()
+class RequestCreateView(DataMixin, CreateView):
+    model = Request
+    form_class = RequestForm
+    template_name = 'user_requests/create.html'
+    success_url = reverse_lazy('user_requests:list')
+    title = 'Оставить заявку'
 
-    return render(request, 'user_requests/create.html', {'form': form})
+    def form_valid(self, form):
+        # Автоматически заполняем поля, которые не вводит пользователь
+        form.instance.status = 'new'
+        form.instance.created_at = timezone.now().date()
+        return super().form_valid(form)

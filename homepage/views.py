@@ -1,6 +1,7 @@
-"""Главная страница проекта."""
-from django.shortcuts import render
+from django.views.generic import TemplateView
+from .mixins import DataMixin
 
 
-def index(request):
-    return render(request, "homepage/index.html")
+class IndexView(DataMixin, TemplateView):
+    template_name = 'homepage/index.html'
+    title = 'Music Service — Главная'

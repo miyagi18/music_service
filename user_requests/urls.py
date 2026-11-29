@@ -1,10 +1,9 @@
 from django.urls import path
-from . import views
+from .views import RequestListView, RequestDetailView, RequestCreateView
 
 app_name = "user_requests"
-
 urlpatterns = [
-    path("", views.requests_list, name="list"),
-    path("create/", views.create_request, name="create"),  # <-- Добавили
-    path("<int:request_id>/", views.request_detail, name="detail"),
+    path("", RequestListView.as_view(), name="list"),
+    path("create/", RequestCreateView.as_view(), name="create"),
+    path("<int:pk>/", RequestDetailView.as_view(), name="detail"),
 ]

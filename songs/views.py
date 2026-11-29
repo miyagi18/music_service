@@ -1,60 +1,67 @@
-from django.shortcuts import render, get_object_or_404
-from django.db.models import Count, F
-from django.db.models import Count, Q 
-from django.core.paginator import Paginator
-from songs.models import Song
+from django.views.generic import ListView, DetailView
+from django.db.models import Q, Count
+from homepage.mixins import DataMixin
+from .models import Song
+from .forms import SongFilterForm
 from artists.models import Artist
 
 
-def songs(request):
-    # Базовый запрос
-    songs_qs = Song.objects.select_related('artist').all()
+class SongListView(DataMixin, ListView):
+    model = Song
+    template_name = 'songs/list.html'
+    context_object_name = 'songs'
+    paginate_by = 5  # Встроенная пагинация
+    title = 'Песни'
 
-    # 1. Поиск (по названию песни, имени артиста или году)
-    query = request.GET.get('q', '').strip()
-    if query:
-        # Ищем совпадения по трем полям через логическое ИЛИ (|)
-        q_obj = Q(title__icontains=query) | Q(artist__name__icontains=query)
-        
-        # Если ввели число, ищем еще и по году выпуска
-        if query.isdigit():
-            q_obj |= Q(release_year=int(query))
-            
-        songs_qs = songs_qs.filter(q_obj)
+    def get_queryset(self):
+        # Оптимизация запросов
+        qs = super().get_queryset().select_related('artist')
 
-    # 2. Сортировка (безопасная, через словарь)
-    sort = request.GET.get('sort', 'title')
-    sort_fields = {
-        'title': 'title', 
-        'year': '-release_year', 
-        'artist': 'artist__name'
-    }
-    sort_field = sort_fields.get(sort, 'title')
-    songs_qs = songs_qs.order_by(sort_field)
+        # Инициализация формы фильтрации
+        self.form = SongFilterForm(self.request.GET)
 
-    # 3. Пагинация (по 5 песен на страницу)
-    paginator = Paginator(songs_qs, 5)
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+        if self.form.is_valid():
+            query = self.form.cleaned_data.get('query')
+            genre = self.form.cleaned_data.get('genre')
+            year = self.form.cleaned_data.get('release_year')
 
-    context = {
-        "songs": page_obj,
-        "page_obj": page_obj,
-        "query": query,
-        "sort": sort,
-    }
-    return render(request, "songs/list.html", context)
+            if query:
+                qs = qs.filter(Q(title__icontains=query) |
+                               Q(artist__name__icontains=query))
+            if genre:
+                qs = qs.filter(genre__icontains=genre)
+            if year:
+                qs = qs.filter(release_year=year)
 
+        # Сортировка
+        sort = self.request.GET.get('sort', 'title')
+        sort_fields = {'title': 'title',
+                       'year': '-release_year', 'artist': 'artist__name'}
+        return qs.order_by(sort_fields.get(sort, 'title'))
 
-def song_detail(request, song_id: int):
-    song = get_object_or_404(Song.objects.select_related('artist'), pk=song_id)
-    return render(request, "songs/detail.html", {"song": song})
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form'] = self.form
+        context['sort'] = self.request.GET.get('sort', 'title')
+        return context
 
 
-def statistics(request):
-    # Аннотация (annotate) и агрегация (Count)
-    stats = Artist.objects.annotate(
-        songs_count=Count('songs')
-    ).order_by('-songs_count')
+class SongDetailView(DataMixin, DetailView):
+    queryset = Song.objects.select_related('artist')
+    template_name = 'songs/detail.html'
+    context_object_name = 'song'
 
-    return render(request, "songs/statistics.html", {"stats": stats})
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = self.object.title
+        return context
+
+
+class StatisticsView(DataMixin, ListView):
+    model = Artist
+    template_name = 'songs/statistics.html'
+    context_object_name = 'stats'
+    title = 'Статистика'
+
+    def get_queryset(self):
+        return Artist.objects.annotate(songs_count=Count('songs')).order_by('-songs_count')

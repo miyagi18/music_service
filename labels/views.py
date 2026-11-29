@@ -1,14 +1,23 @@
-from django.shortcuts import render, get_object_or_404
-from labels.models import Label
+from django.views.generic import ListView, DetailView
+from homepage.mixins import DataMixin
+from .models import Label
 
 
-def labels(request):
-    labels_list = Label.objects.all().order_by('name')
-    return render(request, "labels/list.html", {"labels": labels_list})
+class LabelListView(DataMixin, ListView):
+    model = Label
+    template_name = 'labels/list.html'
+    context_object_name = 'labels'
+    title = 'Лейблы'
 
 
-def label_detail(request, label_id: int):
-    label = get_object_or_404(Label, pk=label_id)
-    # prefetch_related оптимизирует получение обратной связи (артистов)
-    artists = label.artists.all().order_by('name')
-    return render(request, "labels/detail.html", {"label": label, "artists": artists})
+class LabelDetailView(DataMixin, DetailView):
+    model = Label
+    template_name = 'labels/detail.html'
+    context_object_name = 'label'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Добавляем артистов этого лейбла в контекст
+        context['artists'] = self.object.artists.all().order_by('name')
+        context['title'] = self.object.name
+        return context
