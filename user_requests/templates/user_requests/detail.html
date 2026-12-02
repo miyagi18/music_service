@@ -1,36 +1,72 @@
 {% extends "base.html" %}
 {% block title %}Заявка #{{ req.id }} — Music Service{% endblock %}
-
 {% block content %}
 <div class="detail-header">
-    <div class="detail-header__cover">✎</div>
+    <div class="detail-header__cover" aria-hidden="true">✎</div>
     <div class="detail-header__info">
         <div class="detail-header__type">Заявка #{{ req.id }}</div>
         <h1 class="detail-header__title">{{ req.query }}</h1>
         <div class="detail-header__meta">
-            <span>{{ req.user_name }}</span>
+            <span>{{ req.user.name|default:req.user.username }}</span>
             <span>•</span>
             {% include "user_requests/includes/status_badge.html" %}
         </div>
     </div>
 </div>
 
-<div class="card" style="margin-bottom: 24px;">
-    <div class="card__title">Детали заявки</div>
-    <p style="margin-top: 12px;"><strong>Жанр:</strong> {{ req.genre|default:"—" }}</p>
-    <p><strong>Город / страна:</strong> {{ req.city|default:"—" }}</p>
-    <p><strong>Создана:</strong> {{ req.created_at|default:"—" }}</p>
-    <p>
-        <strong>Найденный коллектив:</strong>
-        {% if req.found_artist %}
-        <a href="{{ req.found_artist.get_absolute_url }}" class="link-muted">{{ req.found_artist.name }}</a>
-        {% else %}
-        —
-        {% endif %}
-    </p>
+<div class="detail-card">
+    <h2 class="section__title">Детали заявки</h2>
+    <dl class="request-details">
+        <div>
+            <dt>Жанр</dt>
+            <dd>{{ req.genre|default:"Не указан" }}</dd>
+        </div>
+        <div>
+            <dt>Город / страна</dt>
+            <dd>{{ req.city|default:"Не указаны" }}</dd>
+        </div>
+        <div>
+            <dt>Дата создания</dt>
+            <dd>{{ req.created_at|default:"—" }}</dd>
+        </div>
+        <div>
+            <dt>Найденный коллектив</dt>
+            <dd>
+                {% if req.found_artist %}
+                <a href="{{ req.found_artist.get_absolute_url }}" class="link-muted">{{ req.found_artist.name }}</a>
+                {% else %}
+                Пока не найден
+                {% endif %}
+            </dd>
+        </div>
+    </dl>
 </div>
 
-<a href="{% url 'user_requests:list' %}" class="btn btn--ghost">
-    ← к списку заявок
-</a>
+{% if can_change_status %}
+<section class="status-manager-panel" aria-labelledby="status-manager-title">
+    <div class="status-manager-panel__heading">
+        <div>
+            <p class="status-manager-panel__eyebrow">Панель менеджера</p>
+            <h2 id="status-manager-title">Изменить статус заявки</h2>
+            <p>Вы можете обновить статус этой заявки. Изменение увидит её автор.</p>
+        </div>
+        <span class="status-manager-panel__icon" aria-hidden="true">✓</span>
+    </div>
+    <form method="post" action="{% url 'user_requests:update_status' req.pk %}" class="status-manager-form">
+        {% csrf_token %}
+        <div class="form-field">
+            <label for="{{ status_form.status.id_for_label }}">{{ status_form.status.label }}</label>
+            {{ status_form.status }}
+            {% for error in status_form.status.errors %}
+            <div class="form-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn--primary">Сохранить статус</button>
+    </form>
+</section>
+{% endif %}
+
+<div class="detail-actions">
+    <a href="{% url 'user_requests:list' %}" class="btn btn--ghost">← К списку заявок</a>
+</div>
 {% endblock %}

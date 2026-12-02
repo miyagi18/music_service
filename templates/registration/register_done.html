@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Регистрация завершена — Music Service{% endblock %}
+{% block content %}
+<section class="auth-panel auth-panel--success">
+    <div class="auth-success-icon" aria-hidden="true">✓</div>
+    <p class="auth-panel__eyebrow">Всё готово</p>
+    <h1>Аккаунт создан!</h1>
+    <p class="auth-panel__intro">Регистрация прошла успешно. Теперь войдите в Music Service под созданными логином и паролем.</p>
+    <a href="{% url 'users:login' %}" class="btn btn--primary">Перейти ко входу</a>
+</section>
+{% endblock %}

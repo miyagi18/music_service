@@ -1,19 +1,29 @@
 {% extends "base.html" %}
+
 {% block title %}Артисты — Music Service{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-header__title">Артисты</h1>
-    <p class="page-header__meta">Всего: {{ artists|length }}</p>
-</div>
-
-{% if artists %}
-    <div class="track-list">
-        {% for artist in artists %}
-            {% include "artists/includes/artist_card.html" %}
-        {% endfor %}
+<header class="page-header">
+    <div>
+        <h1 class="page-header__title">Артисты</h1>
+        <p class="page-header__meta">
+            Исполнители и музыкальные коллективы · {{ artists|length }}
+        </p>
     </div>
-{% else %}
+    {% if user.is_staff %}
+    <div class="page-header__actions">
+        <a href="{% url 'artists:create' %}" class="btn btn--ghost">
+            ＋ Добавить артиста
+        </a>
+    </div>
+    {% endif %}
+</header>
+
+<div class="track-list">
+    {% for artist in artists %}
+    {% include "artists/includes/artist_card.html" with artist=artist %}
+    {% empty %}
     <p class="empty">Артистов пока нет.</p>
-{% endif %}
+    {% endfor %}
+</div>
 {% endblock %}

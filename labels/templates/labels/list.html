@@ -1,20 +1,22 @@
 {% extends "base.html" %}
+
 {% block title %}Лейблы — Music Service{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1 class="page-header__title">Лейблы</h1>
-    <!-- Фильтр length -->
-    <p class="page-header__meta">Всего: {{ labels|length }}</p>
-</div>
-
-{% if labels %}
-    <div class="track-list">
-        {% for label in labels %}
-            {% include "labels/includes/label_card.html" %}
-        {% endfor %}
+<header class="page-header">
+    <div>
+        <h1 class="page-header__title">Лейблы</h1>
+        <p class="page-header__meta">
+            Музыкальные компании и их исполнители · {{ labels|length }}
+        </p>
     </div>
-{% else %}
-    <p class="empty">Лейблов пока нет.</p>
-{% endif %}
+</header>
+
+<div class="track-list">
+    {% for label in labels %}
+        {% include "labels/includes/label_card.html" with label=label %}
+    {% empty %}
+        <p class="empty">Лейблов пока нет.</p>
+    {% endfor %}
+</div>
 {% endblock %}

@@ -1,34 +1,44 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0c100d">
     <title>{% block title %}Music Service{% endblock %}</title>
-    <!-- Собственный CSS проекта -->
-    <link rel="stylesheet" href="{% static 'homepage/css/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{% static 'homepage/css/style.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'homepage/css/hotfix_tracks.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
 </head>
+
 <body>
-<div class="app">
-
-    <!-- Навигация вынесена в отдельный шаблон -->
-    {% include "includes/navigation.html" %}
-
-    <!-- Основное содержимое страницы -->
-    <main class="main">
-        {% block content %}{% endblock %}
-    </main>
-
-</div>
-
-<footer class="app-footer">
-    <p>© <span id="current-year"></span> Music Service</p>
-    <p style="font-size: 11px; margin-top: 5px; color: var(--text-muted);">
-        В базе: {{ global_artist_count }} артистов, {{ global_song_count }} песен
-    </p>
-</footer>
-
-<!-- Собственный JavaScript проекта -->
-<script src="{% static 'homepage/js/main.js' %}"></script>
+    <div class="app">
+        {% include "includes/navigation.html" %}
+        <main class="main" id="main-content">
+            {% if messages %}
+            <div class="messages-stack" aria-live="polite" aria-atomic="true">
+                {% for message in messages %}
+                <div class="site-message site-message--{{ message.tags|default:'info' }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <footer class="app-footer">
+        <p>© <span id="current-year"></span> Music Service</p>
+        <p class="app-footer__stats">
+            В каталоге: {{ global_artist_count }} артистов · {{ global_song_count }} песен
+        </p>
+    </footer>
+    <script src="{% static 'homepage/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
+
 </html>

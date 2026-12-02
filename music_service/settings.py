@@ -21,12 +21,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-t1*jr7gl2(eb!q&7er(%xnwlwui*&p_^de(5h4=u*hk83pk(-m'
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-local-development-key-change-before-deployment",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost"
+).split(",")
 
 
 # Application definition
@@ -44,6 +49,7 @@ INSTALLED_APPS = [
     "artists",
     "songs",
     "user_requests",
+    "users",
     "debug_toolbar",
 ]
 
@@ -71,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 "homepage.context_processors.global_stats",
+                "users.context_processors.navigation_context",
             ],
         },
     },
@@ -135,3 +142,13 @@ INTERNAL_IPS = ["127.0.0.1"]
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# Пользовательская модель приложения users.
+AUTH_USER_MODEL = "users.User"
+
+# Перенаправления встроенных представлений аутентификации Django.
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "homepage:index"
+LOGOUT_REDIRECT_URL = "homepage:index"
+

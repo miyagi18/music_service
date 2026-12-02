@@ -1,13 +1,14 @@
-<a href="{% url 'user_requests:detail' req.id %}" class="track">
-    <div class="track__index">#{{ req.id }}</div>
-    <div class="track__cover">✎</div>
+<a href="{% url 'user_requests:detail' req.pk %}" class="track request-track">
+    <div class="track__index">#{{ req.pk }}</div>
+    <div class="track__cover" aria-hidden="true">✎</div>
     <div class="track__main">
         <div class="track__title">{{ req.query }}</div>
-        <div class="track__subtitle">{{ req.user.name }}</div>
+        <div class="track__subtitle">
+            {{ req.user.name|default:req.user.username }}
+            {% if req.city %}· {{ req.city }}{% endif %}
+        </div>
     </div>
     <div class="track__meta">
-        <span class="badge badge--{{ req.status }}">
-            {{ req.status_display|default:req.status }}
-        </span>
+        <span class="badge badge--{{ req.status }}">{{ req.get_status_display }}</span>
     </div>
 </a>

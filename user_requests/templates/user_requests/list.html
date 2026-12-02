@@ -1,24 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Заявки — Music Service{% endblock %}
-
 {% block content %}
 <div class="page-header">
-    <h1 class="page-header__title">Заявки на поиск коллектива</h1>
-    <p class="page-header__meta">Всего: {{ requests|length }}</p>
-    
-    <!-- Кнопка добавления заявки -->
-    <div style="margin-top: 12px;">
-        <a href="{% url 'user_requests:create' %}" class="btn btn--primary">Оставить заявку</a>
+    <div>
+        <h1 class="page-header__title">{{ page_heading|default:"Мои заявки на поиск коллектива" }}</h1>
+        <p class="page-header__meta">
+            Всего заявок: {{ requests|length }}
+            {% if is_request_manager %}· Вы просматриваете заявки всех пользователей{% endif %}
+        </p>
+    </div>
+    <div class="page-header__actions">
+        <a href="{% url 'user_requests:create' %}" class="btn btn--primary">＋ Оставить заявку</a>
     </div>
 </div>
 
 {% if requests %}
-    <div class="track-list">
-        {% for req in requests %}
-            {% include "user_requests/includes/request_card.html" %}
-        {% endfor %}
-    </div>
+<div class="track-list">
+    {% for req in requests %}
+    {% include "user_requests/includes/request_card.html" %}
+    {% endfor %}
+</div>
 {% else %}
-    <p class="empty">Заявок пока нет.</p>
+<div class="empty-state">
+    <div class="empty-state__icon" aria-hidden="true">♪</div>
+    <h2 class="empty-state__title">Заявок пока нет</h2>
+    <p class="empty-state__text">
+        Создайте первую заявку, и она появится в этом списке.
+    </p>
+    <a href="{% url 'user_requests:create' %}" class="btn btn--primary">Оставить заявку</a>
+</div>
 {% endif %}
 {% endblock %}

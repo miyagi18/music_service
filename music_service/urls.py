@@ -11,6 +11,7 @@ urlpatterns = [
     path("artists/", include("artists.urls")),
     path("songs/", include("songs.urls")),
     path("requests/", include("user_requests.urls")),
+    path("users/", include("users.urls")),
 ]
 
 if settings.DEBUG:

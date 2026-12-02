@@ -14,7 +14,6 @@ class DataMixin:
             context['title'] = self.title
         context.update(self.extra_context)
 
-        # Если нужно передавать статистику на каждую страницу (как в ПР10)
         context['global_artist_count'] = Artist.objects.count()
         context['global_song_count'] = Song.objects.count()
 

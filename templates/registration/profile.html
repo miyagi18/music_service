@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Мой профиль — Music Service{% endblock %}
+{% block content %}
+<section class="auth-panel">
+    <p class="auth-panel__eyebrow">Личный кабинет</p>
+    <h1>Мой профиль</h1>
+    <p class="auth-panel__intro">Управляйте данными аккаунта. Логин используется для входа и не редактируется.</p>
+
+    <div class="profile-summary">
+        <div class="profile-summary__avatar" aria-hidden="true">{{ object.name|default:object.username|slice:":1"|upper }}</div>
+        <div class="profile-summary__text">
+            <strong>{{ object.name|default:object.username }}</strong>
+            <span>@{{ object.username }}</span>
+        </div>
+    </div>
+
+    <div class="form-field">
+        <label for="profile-username">Логин</label>
+        <input id="profile-username" class="form-control" type="text" value="{{ object.username }}" readonly>
+        <small class="form-help">Изменить логин на этой странице нельзя.</small>
+    </div>
+
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="form-help">{{ field.help_text|safe }}</small>{% endif %}
+                {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn--primary">Сохранить изменения</button>
+    </form>
+</section>
+{% endblock %}

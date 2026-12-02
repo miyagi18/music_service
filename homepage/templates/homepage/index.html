@@ -1,58 +1,32 @@
 {% extends "base.html" %}
 {% block title %}Music Service — Главная{% endblock %}
-
 {% block content %}
 <section class="hero">
-    <h1 class="hero__title">Music Service</h1>
-    <p class="hero__subtitle">
-        Сервис поиска музыкальных коллективов, их песен и лейблов.
-    </p>
+    <p class="hero__eyebrow">Музыка начинается с поиска</p>
+    <h1 class="hero__title">Откройте мир артистов и их музыки</h1>
+    <p class="hero__subtitle">Изучайте музыкальные лейблы, находите исполнителей и знакомьтесь с каталогом песен. Не нашли нужный коллектив? Оставьте заявку.</p>
     <div class="hero__actions">
-        <!-- Обновлённые ссылки с пространствами имён -->
-        <a href="{% url 'artists:list' %}" class="btn btn--primary">
-            К артистам
-        </a>
-        <a href="{% url 'songs:list' %}" class="btn btn--ghost">
-            К песням
-        </a>
+        <a href="{% url 'artists:list' %}" class="btn btn--primary">Исследовать артистов</a>
+        <a href="{% url 'songs:list' %}" class="btn btn--ghost">Открыть каталог песен</a>
+    </div>
+    <div class="hero__stats">
     </div>
 </section>
 
 <section class="section">
-    <h2 class="section__title">Разделы</h2>
+    <div class="section__heading">
+        <h2 class="section__title">Исследуйте каталог</h2>
+        <span class="section__hint">Выберите интересующий раздел</span>
+    </div>
     <div class="card-grid">
-        <a href="{% url 'labels:list' %}" class="card-link">
-            <div class="card">
-                <div class="card__title">Лейблы</div>
-                <div class="card__text">
-                    Музыкальные компании и их артисты
-                </div>
-            </div>
-        </a>
-        <a href="{% url 'artists:list' %}" class="card-link">
-            <div class="card">
-                <div class="card__title">Артисты</div>
-                <div class="card__text">
-                    Группы, дуэты и сольные исполнители
-                </div>
-            </div>
-        </a>
-        <a href="{% url 'songs:list' %}" class="card-link">
-            <div class="card">
-                <div class="card__title">Песни</div>
-                <div class="card__text">
-                    Каталог треков с жанрами и годами
-                </div>
-            </div>
-        </a>
-        <a href="{% url 'user_requests:list' %}" class="card-link">
-            <div class="card">
-                <div class="card__title">Заявки</div>
-                <div class="card__text">
-                    Оставленные пользователями заявки
-                </div>
-            </div>
-        </a>
+        <a href="{% url 'labels:list' %}" class="card-link"><div class="card"><div class="card__icon">◈</div><div class="card__title">Лейблы</div><div class="card__text">Музыкальные компании и артисты, с которыми они работают.</div></div></a>
+        <a href="{% url 'artists:list' %}" class="card-link"><div class="card"><div class="card__icon">◉</div><div class="card__title">Артисты</div><div class="card__text">Группы, дуэты и сольные исполнители.</div></div></a>
+        <a href="{% url 'songs:list' %}" class="card-link"><div class="card"><div class="card__icon">♪</div><div class="card__title">Песни</div><div class="card__text">Каталог треков с жанрами, годами и исполнителями.</div></div></a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'user_requests:list' %}" class="card-link"><div class="card"><div class="card__icon">✎</div><div class="card__title">Мои заявки</div><div class="card__text">Создавайте заявки и отслеживайте их статус.</div></div></a>
+        {% else %}
+        <a href="{% url 'users:register' %}" class="card-link"><div class="card"><div class="card__icon">＋</div><div class="card__title">Присоединиться</div><div class="card__text">Создайте аккаунт, чтобы отправлять заявки на поиск коллективов.</div></div></a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

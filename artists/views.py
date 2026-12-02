@@ -1,5 +1,6 @@
 from django.views.generic import ListView, DetailView, CreateView
 from django.urls import reverse_lazy
+from django.contrib.auth.mixins import UserPassesTestMixin  # <-- Добавьте это
 from homepage.mixins import DataMixin
 from .models import Artist
 from .forms import ArtistForm
@@ -25,9 +26,13 @@ class ArtistDetailView(DataMixin, DetailView):
         return context
 
 
-class ArtistCreateView(DataMixin, CreateView):
+class ArtistCreateView(UserPassesTestMixin, DataMixin, CreateView):
     model = Artist
     form_class = ArtistForm
     template_name = 'artists/create.html'
     success_url = reverse_lazy('artists:list')
     title = 'Добавить артиста'
+
+    # Метод проверки: пускать только если пользователь - сотрудник (админ)
+    def test_func(self):
+        return self.request.user.is_staff

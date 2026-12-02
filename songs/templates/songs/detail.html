@@ -1,30 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ song.title }} — Music Service{% endblock %}
-
 {% block content %}
 <div class="detail-header">
     <div class="detail-header__cover">♪</div>
-    <div class="detail-header__info">
-        <div class="detail-header__type">Песня</div>
-        <h1 class="detail-header__title">{{ song.title }}</h1>
-        <div class="detail-header__meta">
-            <a href="{{ song.artist.get_absolute_url }}" class="link-muted">{{ song.artist.name }}</a>
-            <span>•</span>
-            <span>{{ song.genre|default:"Жанр не указан" }}</span>
-            <span>•</span>
-            <span>{{ song.release_year|default:"—" }}</span>
-            <span>•</span>
-            <span>{{ song.duration_sec|default:"—" }} сек</span>
-        </div>
-        {% if song.has_lyrics %}
-            <div style="margin-top: 8px;">
-                <span class="badge">текст доступен</span>
-            </div>
-        {% endif %}
+    <div class="detail-header__info"><div class="detail-header__type">Песня</div><h1 class="detail-header__title">{{ song.title }}</h1>
+        <div class="detail-header__meta"><a href="{{ song.artist.get_absolute_url }}" class="link-muted">{{ song.artist.name }}</a><span>•</span><span>{{ song.genre|default:"Жанр не указан" }}</span><span>•</span><span>{{ song.release_year|default:"—" }}</span><span>•</span><span>{{ song.duration_sec|default:"—" }} сек</span></div>
+        {% if song.has_lyrics %}<div><span class="badge">Текст доступен</span></div>{% endif %}
     </div>
 </div>
-
-<a href="{% url 'songs:list' %}" class="btn btn--ghost">
-    ← к списку песен
-</a>
+<div class="detail-card"><h2 class="section__title">Информация о треке</h2><p><strong>Исполнитель:</strong> <a href="{{ song.artist.get_absolute_url }}" class="link-muted">{{ song.artist.name }}</a></p><p><strong>Жанр:</strong> {{ song.genre|default:"Не указан" }}</p><p><strong>Год выпуска:</strong> {{ song.release_year|default:"—" }}</p><p><strong>Продолжительность:</strong> {{ song.duration_sec|default:"—" }} сек.</p><p><strong>Текст песни:</strong> {% if song.has_lyrics %}Доступен{% else %}Не указан{% endif %}</p></div>
+<div class="detail-actions"><a href="{% url 'songs:list' %}" class="btn btn--ghost">← Все песни</a></div>
 {% endblock %}

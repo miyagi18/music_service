@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Music Service{% endblock %}
+{% block content %}
+<section class="auth-panel">
+    <p class="auth-panel__eyebrow">Присоединяйтесь к сообществу</p>
+    <h1>Создать аккаунт</h1>
+    <p class="auth-panel__intro">Зарегистрируйтесь, чтобы отправлять заявки на поиск музыкальных коллективов и управлять ими.</p>
+    {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="form-help">{{ field.help_text|safe }}</small>{% endif %}
+                {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn--primary">Создать аккаунт</button>
+    </form>
+    <div class="auth-panel__links">
+        <a href="{% url 'users:login' %}">Уже есть аккаунт? Войти</a>
+    </div>
+</section>
+{% endblock %}

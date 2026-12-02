@@ -1,29 +1,44 @@
 {% extends "base.html" %}
+
 {% block title %}Создать заявку — Music Service{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 600px; margin: 0 auto;">
-    <div class="card-body">
-        <h2 class="card-title">Оставить заявку на поиск</h2>
+<section class="auth-panel request-form-panel">
+    <p class="auth-panel__eyebrow">Обратная связь</p>
+    <h1>Оставить заявку</h1>
+    <p class="auth-panel__intro">
+        Расскажите, какого исполнителя или музыкальный коллектив вы ищете.
+        После отправки заявка появится в вашем личном списке.
+    </p>
 
-        <form method="post">
-            {% csrf_token %} <!-- Защита от CSRF-атак -->
+    {% if form.non_field_errors %}
+    <div class="form-errors" role="alert">
+        {{ form.non_field_errors }}
+    </div>
+    {% endif %}
 
-            {% for field in form %}
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px;">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                <div style="color: #ff4d4d; font-size: 14px; margin-top: 5px;">
-                    {{ field.errors.0 }}
-                </div>
-                {% endif %}
-            </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            {% if field.help_text %}
+            <small class="form-help">{{ field.help_text }}</small>
+            {% endif %}
+
+            {% for error in field.errors %}
+            <div class="form-error" role="alert">{{ error }}</div>
             {% endfor %}
+        </div>
+        {% endfor %}
 
+        <div class="form-actions">
             <button type="submit" class="btn btn--primary">Отправить заявку</button>
             <a href="{% url 'user_requests:list' %}" class="btn btn--ghost">Отмена</a>
-        </form>
-    </div>
-</div>
+        </div>
+    </form>
+</section>
 {% endblock %}

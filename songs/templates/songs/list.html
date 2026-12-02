@@ -1,56 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Песни — Music Service{% endblock %}
-
 {% block content %}
 <div class="page-header">
-    <h1 class="page-header__title">Песни</h1>
-    <p class="page-header__meta">Всего: {{ page_obj.paginator.count }}</p>
-    <div style="margin-top: 12px;">
-        <a href="{% url 'songs:statistics' %}" class="btn btn--primary">Статистика</a>
-    </div>
+    <div><h1 class="page-header__title">Песни</h1><p class="page-header__meta">Каталог композиций · {{ page_obj.paginator.count }} треков</p></div>
+    <div class="page-header__actions"><a href="{% url 'songs:statistics' %}" class="btn btn--ghost">Статистика</a></div>
 </div>
-
-<form method="get" style="margin-bottom: 24px; display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
-
-    <div>
-        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.query.label }}</label>
-        {{ form.query }}
-    </div>
-
-    <div>
-        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.genre.label }}</label>
-        {{ form.genre }}
-    </div>
-
-    <div>
-        <label style="display: block; margin-bottom: 5px; color: var(--text-muted);">{{ form.release_year.label
-            }}</label>
-        {{ form.release_year }}
-    </div>
-
-    <div>
-        <button type="submit" class="btn btn--primary" style="height: 38px;">Найти</button>
-    </div>
+<form method="get" class="filter-form">
+    <div class="filter-field"><label for="{{ form.query.id_for_label }}">{{ form.query.label }}</label>{{ form.query }}</div>
+    <div class="filter-field"><label for="{{ form.genre.id_for_label }}">{{ form.genre.label }}</label>{{ form.genre }}</div>
+    <div class="filter-field"><label for="{{ form.release_year.id_for_label }}">{{ form.release_year.label }}</label>{{ form.release_year }}</div>
+    <div class="filter-field"><button type="submit" class="btn btn--primary">Найти песни</button></div>
 </form>
-
 {% if songs %}
-<div class="track-list">
-    {% for song in songs %}
-    {% include "songs/includes/song_card.html" %}
-    {% endfor %}
-</div>
-
-<!-- Пагинация -->
-<div style="margin-top: 20px; display: flex; gap: 10px; align-items: center;">
-    {% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Назад</a>
-    {% endif %}
-    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-    {% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn--ghost">Вперед</a>
-    {% endif %}
-</div>
-{% else %}
-<p class="empty">Песен пока нет.</p>
+<div class="track-list">{% for song in songs %}{% include "songs/includes/song_card.html" %}{% endfor %}</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Постраничная навигация">
+    {% if page_obj.has_previous %}<a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn--ghost btn--small">← Назад</a>{% endif %}
+    <span class="pagination__current">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?{% if request.GET %}{{ request.GET.urlencode }}&{% endif %}page={{ page_obj.next_page_number }}" class="btn btn--ghost btn--small">Вперёд →</a>{% endif %}
+</nav>
 {% endif %}
+{% else %}<p class="empty">По вашему запросу ничего не найдено. Попробуйте изменить фильтры.</p>{% endif %}
 {% endblock %}

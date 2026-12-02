@@ -1,57 +1,31 @@
 {% extends "base.html" %}
 {% block title %}{{ artist.name }} — Music Service{% endblock %}
-
 {% block content %}
 <div class="detail-header">
     <div class="detail-header__cover">
-        {% if artist.photo %}
-        <img src="{{ artist.photo.url }}" alt="{{ artist.name }}"
-            style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius);">
-        {% else %}
-        {{ artist.name|slice:":1" }}
-        {% endif %}
+        {% if artist.photo %}<img src="{{ artist.photo.url }}" alt="{{ artist.name }}">{% else %}{{ artist.name|slice:":1" }}{% endif %}
     </div>
     <div class="detail-header__info">
         <div class="detail-header__type">Артист</div>
         <h1 class="detail-header__title">{{ artist.name }}</h1>
         <div class="detail-header__meta">
-            <span>{{ artist.country|default:"Не указана" }}</span>
-            {% if artist.label_id %}
-            <span>•</span>
-            <a href="{% url 'labels:detail' artist.label_id %}" class="link-muted">
-                {{ artist.label_name }}
-            </a>
-            {% endif %}
-            <span>•</span>
+            <span>{{ artist.country|default:"Страна не указана" }}</span><span>•</span>
+            {% if artist.label_id %}<a href="{% url 'labels:detail' artist.label_id %}" class="link-muted">{{ artist.label.name }}</a><span>•</span>{% endif %}
             <span>{{ songs|length }} песен</span>
         </div>
     </div>
 </div>
-
-<h2 class="section__title">Дискография</h2>
-
+<div class="section__heading"><h2 class="section__title">Дискография</h2><span class="section__hint">{{ songs|length }} треков</span></div>
 {% if songs %}
 <div class="track-list">
     {% for song in songs %}
     <a href="{% url 'songs:detail' song.id %}" class="track">
-        <div class="track__index">{{ forloop.counter }}</div>
-        <div class="track__cover track__cover--song">♪</div>
-        <div class="track__main">
-            <div class="track__title">{{ song.title }}</div>
-            <div class="track__subtitle">{{ song.genre }}</div>
-        </div>
-        <div class="track__meta">
-            {% if song.has_lyrics %}<span class="badge">текст</span>{% endif %}
-        </div>
-        <div class="track__year">{{ song.release_year }}</div>
+        <div class="track__index">{{ forloop.counter }}</div><div class="track__cover track__cover--song">♪</div>
+        <div class="track__main"><div class="track__title">{{ song.title }}</div><div class="track__subtitle">{{ song.genre|default:"Жанр не указан" }}</div></div>
+        <div class="track__meta">{% if song.has_lyrics %}<span class="badge">Текст доступен</span>{% endif %}</div><div class="track__year">{{ song.release_year|default:"—" }}</div>
     </a>
     {% endfor %}
 </div>
-{% else %}
-<p class="empty">Песен в базе нет.</p>
-{% endif %}
-
-<a href="{% url 'artists:list' %}" class="btn btn--ghost" style="margin-top: 24px;">
-    ← к списку артистов
-</a>
+{% else %}<p class="empty">Песен этого артиста пока нет.</p>{% endif %}
+<div class="detail-actions"><a href="{% url 'artists:list' %}" class="btn btn--ghost">← Все артисты</a></div>
 {% endblock %}
