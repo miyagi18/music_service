@@ -1,52 +1,22 @@
-
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
-.Python
-build/
-dist/
-*.egg-info/
-.eggs/
 
-
+# Virtual Environment
 venv/
 .venv/
 env/
-ENV/
 
-
-.pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.mypy_cache/
-.ruff_cache/
-
-
-*.log
+# Django
 db.sqlite3
-db.sqlite3-journal
-staticfiles/
+db.sqlite3.backup
 media/
+sent_emails/
 
+# Pytest
+.pytest_cache/
 
-.idea/
+# IDE
 .vscode/
-*.swp
-*.swo
-*~
-
-
-.DS_Store
-Thumbs.db
-desktop.ini
-
-
-.env
-.env.*
-!.env.example
-
-# Локальные резервные копии базы данных
-*.sqlite3.backup
+.idea/
